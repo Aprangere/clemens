@@ -10,17 +10,48 @@ At the ENS, useful information is scattered across the websites of the school, t
 
 ClemENS uses retrieval-augmented generation (RAG): it first finds the relevant passages in the collected documents, then asks a language model to answer from those passages only.
 
-```text
-PDFs, text files, web pages → clean text → passages (400 tokens) → small pieces (100) → embeddings → vector index
-Question → closest pieces → their passages (20) → reranker keeps 5 → Qwen writes the answer + sources
+```mermaid
+flowchart TB
+    subgraph INDEX["1. Building the index (once, then after adding sources)"]
+        S["Sources<br/>PDF and text files, ENS web pages"]
+        C["Collection and cleaning<br/>PyMuPDF, BeautifulSoup, accent repair"]
+        P["Passages<br/>about 400 tokens"]
+        K["Small pieces<br/>about 100 tokens"]
+        E["Embedding model<br/>multilingual-e5-base"]
+        S --> C --> P --> K --> E
+    end
+
+    DB[("Vector index<br/>ChromaDB")]
+    E --> DB
+
+    subgraph ASK["2. Answering a question"]
+        Q["Question<br/>Streamlit interface"]
+        QE["Embedding model<br/>multilingual-e5-base"]
+        SEARCH["Search<br/>closest small pieces"]
+        EXP["Small-to-big<br/>20 passages containing those pieces"]
+        R["Reranker<br/>bge-reranker-v2-m3<br/>keeps the best 5"]
+        CHOICE{"Which<br/>language model?"}
+        L["Local model<br/>Qwen3-4B-Instruct, 4-bit"]
+        A["API backup<br/>Groq, OpenRouter or other"]
+        OUT["Answer with sources"]
+        Q --> QE --> SEARCH --> EXP --> R --> CHOICE
+        Q -. "question" .-> R
+        CHOICE -- "default with a GPU" --> L --> OUT
+        CHOICE -- "key set, and no GPU,<br/>local failure or LLM_BACKEND=api" --> A --> OUT
+    end
+
+    DB --> SEARCH
 ```
+
+The reranker and the language model read whole passages; only the search works on small pieces. Everything runs on your machine unless the API backup is used.
 
 ## Stack
 
 | Layer | Choice |
 |---|---|
 | Language model | [Qwen3-4B-Instruct](https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507) (open weights, free), loaded in 4-bit with `transformers` and `bitsandbytes` |
-| Free API backup | Groq free plan, `qwen/qwen3.8-27b`; or any OpenAI-compatible server |
+| Free API backup | Groq (`qwen/qwen3.8-27b`, default), OpenRouter, or any OpenAI-compatible server |
+| Search strategy | Small-to-big, then reranking |
 | Embeddings | [`intfloat/multilingual-e5-base`](https://huggingface.co/intfloat/multilingual-e5-base) (local) |
 | Reranker | [`BAAI/bge-reranker-v2-m3`](https://huggingface.co/BAAI/bge-reranker-v2-m3) (local) |
 | Vector store | ChromaDB (local) |
@@ -99,15 +130,7 @@ The index is local: after an ingestion, your collaborators do not receive the ne
 python app/evaluate.py --misses
 ```
 
-`app/eval/questions.json` holds test questions, each with its expected source and a pattern the retrieved passage must contain. Run the script before and after any change to retrieval.
-
-| Setup (38 questions) | Correct passage first | Correct passage in the top 5 |
-|---|---|---|
-| Before: `paraphrase-multilingual-mpnet-base-v2` | 26% | 45% |
-| New embeddings and passages, no reranker | 53% | 92% |
-| New embeddings and passages, with reranker | 87% | 100% |
-
-These numbers were measured before small-to-big search was added. Read them with care: the set is small, was written from the documents rather than collected from students, and has not been reviewed. It measures retrieval only, not the quality of the written answers.
+`app/eval/questions.json` holds provisional test questions, each with its expected source and a pattern the retrieved passage must contain. They were written from the documents and have not been reviewed, so their scores are not proof of quality. A reviewed golden set based on real student questions is still to be built (see `poc-next-steps.md`).
 
 ## Project layout
 
@@ -126,6 +149,8 @@ app/
   eval/              test questions
   data/              source documents
   chroma_db/         stored texts (earlier database, read only)
+  .env.example       settings to copy into .env
+.streamlit/          interface theme and server settings
 ```
 
 ## Contributing
