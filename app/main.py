@@ -39,9 +39,13 @@ with col_text:
 
 # ── RAG engine ────────────────────────────────────────────────────────────────
 
-if "query_engine" not in st.session_state:
-    with st.spinner("Chargement du moteur de recherche..."):
-        st.session_state.query_engine = get_query_engine()
+# Les modèles sont chargés une seule fois et partagés entre toutes les sessions.
+@st.cache_resource(show_spinner="Chargement du moteur de recherche (long au premier lancement)...")
+def load_query_engine():
+    return get_query_engine()
+
+
+query_engine = load_query_engine()
 
 # ── Chat ──────────────────────────────────────────────────────────────────────
 
@@ -66,7 +70,7 @@ if prompt := st.chat_input("Posez votre question..."):
 
     with st.chat_message("assistant", avatar=AVATAR_BOT):
         with st.spinner("Recherche en cours..."):
-            response = st.session_state.query_engine.query(prompt)
+            response = query_engine.query(prompt)
 
         answer = str(response)
 

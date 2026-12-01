@@ -1,5 +1,5 @@
 """
-Ingest HTML pages (DG règlements, FAQs, departement sites) into ChromaDB.
+Ingest HTML pages (DG règlements, FAQs, departement sites) into the search index.
 
 Usage:
     python ingest_web.py                   # ingest all URLs in WEB_SOURCES
@@ -13,16 +13,14 @@ import sys
 import time
 from urllib.parse import urlparse
 
-import chromadb
 import requests
 import urllib3
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 from bs4 import BeautifulSoup
-from llama_index.core import Document, StorageContext, VectorStoreIndex
-from llama_index.embeddings.huggingface import HuggingFaceEmbedding
-from llama_index.vector_stores.chroma import ChromaVectorStore
+from llama_index.core import Document
 
-from config import CHROMA_COLLECTION, CHROMA_PATH, EMBED_MODEL, MISTRAL_API_KEY
+from config import MISTRAL_API_KEY
+from indexing import add_documents
 
 sys.stdout.reconfigure(encoding="utf-8")
 
@@ -352,33 +350,9 @@ def build_documents(urls: list[str], filter_llm: bool = False) -> list[Document]
 
 
 def ingest(docs: list[Document]):
-    chroma_client = chromadb.PersistentClient(path=CHROMA_PATH)
-    chroma_collection = chroma_client.get_or_create_collection(CHROMA_COLLECTION)
-    vector_store = ChromaVectorStore(chroma_collection=chroma_collection)
-    storage_context = StorageContext.from_defaults(vector_store=vector_store)
-    embed_model = HuggingFaceEmbedding(model_name=EMBED_MODEL)
-
-    # Idempotence : purge les chunks existants pour ces URLs avant de réinsérer
-    # (VectorStoreIndex.from_documents n'upsert pas par id_ — sans ça, relancer
-    # ce script duplique tout le contenu déjà ingéré à chaque exécution)
-    sources = sorted({doc.metadata["source"] for doc in docs})
-    removed = 0
-    for src in sources:
-        existing = chroma_collection.get(where={"source": src})
-        if existing["ids"]:
-            chroma_collection.delete(ids=existing["ids"])
-            removed += len(existing["ids"])
-    if removed:
-        print(f"Purge de {removed} chunks existants ({len(sources)} URLs) avant réingestion.")
-
     print(f"\nIndexation de {len(docs)} pages...")
-    VectorStoreIndex.from_documents(
-        docs,
-        storage_context=storage_context,
-        embed_model=embed_model,
-        show_progress=True,
-    )
-    print("Ingestion web terminée.")
+    count = add_documents(docs)
+    print(f"Ingestion web terminée : {count} passages écrits.")
 
 
 # ── Main ───────────────────────────────────────────────────────────────────────

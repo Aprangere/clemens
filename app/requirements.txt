@@ -9,3 +9,5 @@ sentence-transformers
 pypdf
 beautifulsoup4
 requests
+pymupdf
+torch
