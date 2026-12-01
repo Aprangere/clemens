@@ -22,8 +22,15 @@ def _setting(name: str, default: str = "") -> str:
         return default
 
 
-MISTRAL_API_KEY = _setting("MISTRAL_API_KEY")
-MISTRAL_MODEL = "mistral-small-latest"
+# ── Language model ────────────────────────────────────────────────────────────
+
+LLM_MODEL = _setting("LLM_MODEL", "Qwen/Qwen3-4B-Instruct-2507")
+LLM_4BIT = _setting("LLM_4BIT", "1") != "0"  # compress the local model on GPU
+LLM_MAX_TOKENS = int(_setting("LLM_MAX_TOKENS", "500"))
+
+# Leave empty to run the model on this machine. Otherwise: an OpenAI-compatible server.
+LLM_API_BASE = _setting("LLM_API_BASE")
+LLM_API_KEY = _setting("LLM_API_KEY")
 
 # ── Retrieval ─────────────────────────────────────────────────────────────────
 

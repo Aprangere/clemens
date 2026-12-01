@@ -3,6 +3,7 @@ from pathlib import Path
 
 import streamlit as st
 
+from config import LLM_MODEL
 from rag import get_query_engine
 
 ASSETS      = Path(__file__).parent / "assets"
@@ -26,7 +27,7 @@ with st.sidebar:
         "documents et informations administratives de l'ENS."
     )
     st.markdown("---")
-    st.caption("Propulsé par Mistral AI · RAG · LlamaIndex")
+    st.caption(f"Propulsé par {LLM_MODEL.split('/')[-1]} · RAG · LlamaIndex")
 
 # ── Header ────────────────────────────────────────────────────────────────────
 
