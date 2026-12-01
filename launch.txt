@@ -1,0 +1,55 @@
+HOW TO START CLEMENS ON YOUR COMPUTER
+=====================================
+
+1. Open PowerShell and go to the project folder:
+
+   cd "C:\Users\user\Documents\Arianne Dynamis\01 PROJETS\ClemENS"
+
+2. Get the latest version (only needed after someone else changed the code):
+
+   git switch main
+   git pull
+
+3. Start the app:
+
+   py -m streamlit run app/main.py
+
+4. Open http://localhost:8501 if the browser does not open by itself.
+   The first load takes about 30 seconds while the models load.
+
+5. To stop it: press Ctrl+C in the PowerShell window, or close the window.
+
+
+BEFORE LAUNCHING
+----------------
+- Plug in the laptop: on battery the GPU is very slow.
+- Close heavy programs (Chrome tabs use a lot of memory).
+- Run only ONE copy at a time. A second copy uses port 8502 and doubles
+  the memory use.
+- The first time, Streamlit may ask for an email: press Enter to skip.
+- Settings are read from app/.env. Your local Qwen runs first, and
+  OpenRouter is only the backup.
+
+
+OTHER WAYS TO START
+-------------------
+Always use OpenRouter instead of the local Qwen
+(questions leave your computer: use test questions only):
+
+   $env:LLM_BACKEND="api"; py -m streamlit run app/main.py
+
+Without small-to-big search, to compare:
+
+   $env:CHILD_SIZE="0"; py -m streamlit run app/main.py
+
+These settings only last until you close that PowerShell window.
+
+
+IF SOMETHING GOES WRONG
+-----------------------
+- Page does not load: look at the PowerShell window for an error message.
+- "Je ne peux pas rediger de reponse": the free OpenRouter model is busy or
+  its daily limit (50 requests) is reached. Wait a minute and retry.
+- Out of memory: close other programs, or add RERANK_MODEL= (empty) to
+  app/.env to switch the reranker off.
+- Never share or commit app/.env: it contains your API key.
