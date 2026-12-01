@@ -105,9 +105,12 @@ def _generate_api(messages: list[dict], max_tokens: int) -> str:
         "max_tokens": max_tokens,
         "temperature": 0.0,
     }
-    # Qwen on Groq reasons before answering by default, which uses up the free quota.
-    if urlparse(LLM_API_BASE).hostname == "api.groq.com" and LLM_API_MODEL.startswith("qwen/"):
+    # Some models reason before answering: it uses up the quota, and can leave no answer at all.
+    host = urlparse(LLM_API_BASE).hostname
+    if host == "api.groq.com" and LLM_API_MODEL.startswith("qwen/"):
         body["reasoning_effort"] = "none"
+    elif host == "openrouter.ai":
+        body["reasoning"] = {"effort": "none"}
 
     for attempt in range(3):
         response = requests.post(
@@ -126,8 +129,12 @@ def _generate_api(messages: list[dict], max_tokens: int) -> str:
             break
         time.sleep(wait)
     response.raise_for_status()
-    text = response.json()["choices"][0]["message"]["content"]
-    return re.sub(r"<think>.*?</think>", "", text, flags=re.DOTALL).strip()
+    choice = response.json()["choices"][0]
+    text = choice["message"].get("content") or ""
+    text = re.sub(r"<think>.*?</think>", "", text, flags=re.DOTALL).strip()
+    if not text:
+        raise RuntimeError(f"Empty answer from the API (finish_reason: {choice.get('finish_reason')})")
+    return text
 
 
 def _generate_local(messages: list[dict], max_tokens: int) -> str:
