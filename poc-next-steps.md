@@ -65,6 +65,7 @@ projet: "[[ClemENS]]"
 
 ## À faire — Validation
 
+- [ ] Mettre à jour les références gold (`app/eval/questions.json`) : questions réelles d'étudiants, réponses attendues vérifiées et à jour, motifs trop larges à resserrer, réponses de référence complètes pour évaluer la génération
 - [ ] Rédiger 6–8 questions-types que posent vraiment les étudiants ENS
 - [ ] Tester chaque question, noter succès et échecs
 - [ ] Préparer les scénarios de démo à partir des cas qui marchent

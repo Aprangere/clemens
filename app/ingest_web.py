@@ -1,5 +1,5 @@
 """
-Ingest HTML pages (DG règlements, FAQs, departement sites) into ChromaDB.
+Ingest HTML pages (DG règlements, FAQs, departement sites) into the search index.
 
 Usage:
     python ingest_web.py                   # ingest all URLs in WEB_SOURCES
@@ -9,20 +9,19 @@ Usage:
 
 import argparse
 import json
+import re
 import sys
 import time
 from urllib.parse import urlparse
 
-import chromadb
 import requests
 import urllib3
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 from bs4 import BeautifulSoup
-from llama_index.core import Document, StorageContext, VectorStoreIndex
-from llama_index.embeddings.huggingface import HuggingFaceEmbedding
-from llama_index.vector_stores.chroma import ChromaVectorStore
+from llama_index.core import Document
 
-from config import CHROMA_COLLECTION, CHROMA_PATH, EMBED_MODEL, MISTRAL_API_KEY
+import llm
+from indexing import add_documents
 
 sys.stdout.reconfigure(encoding="utf-8")
 
@@ -282,27 +281,11 @@ def filter_with_llm(text: str, url: str) -> dict:
         "score >= 6 = garder. Rejette : pages vitrine vides, navigation pure, résultats de recherche, "
         "pages sans contenu actionnable pour un étudiant."
     )
-    max_retries = 4
-    for attempt in range(max_retries):
-        r = requests.post(
-            "https://api.mistral.ai/v1/chat/completions",
-            headers={"Authorization": f"Bearer {MISTRAL_API_KEY}", "Content-Type": "application/json"},
-            json={
-                "model": "mistral-small-latest",
-                "messages": [{"role": "user", "content": prompt}],
-                "temperature": 0.0,
-                "response_format": {"type": "json_object"},
-            },
-            timeout=30,
-            verify=False,
-        )
-        if r.status_code in (429, 503) and attempt < max_retries - 1:
-            wait = 2 ** attempt  # 1s, 2s, 4s
-            print(f"  ...  {r.status_code}, retry dans {wait}s")
-            time.sleep(wait)
-            continue
-        r.raise_for_status()
-        return json.loads(r.json()["choices"][0]["message"]["content"])
+    reply = llm.generate([{"role": "user", "content": prompt}], max_tokens=150)
+    match = re.search(r"\{.*\}", reply, re.DOTALL)  # small models sometimes wrap the JSON in text
+    if not match:
+        raise ValueError(f"réponse sans JSON : {reply[:100]}")
+    return json.loads(match.group(0))
 
 
 # ── Indexing ───────────────────────────────────────────────────────────────────
@@ -352,33 +335,9 @@ def build_documents(urls: list[str], filter_llm: bool = False) -> list[Document]
 
 
 def ingest(docs: list[Document]):
-    chroma_client = chromadb.PersistentClient(path=CHROMA_PATH)
-    chroma_collection = chroma_client.get_or_create_collection(CHROMA_COLLECTION)
-    vector_store = ChromaVectorStore(chroma_collection=chroma_collection)
-    storage_context = StorageContext.from_defaults(vector_store=vector_store)
-    embed_model = HuggingFaceEmbedding(model_name=EMBED_MODEL)
-
-    # Idempotence : purge les chunks existants pour ces URLs avant de réinsérer
-    # (VectorStoreIndex.from_documents n'upsert pas par id_ — sans ça, relancer
-    # ce script duplique tout le contenu déjà ingéré à chaque exécution)
-    sources = sorted({doc.metadata["source"] for doc in docs})
-    removed = 0
-    for src in sources:
-        existing = chroma_collection.get(where={"source": src})
-        if existing["ids"]:
-            chroma_collection.delete(ids=existing["ids"])
-            removed += len(existing["ids"])
-    if removed:
-        print(f"Purge de {removed} chunks existants ({len(sources)} URLs) avant réingestion.")
-
     print(f"\nIndexation de {len(docs)} pages...")
-    VectorStoreIndex.from_documents(
-        docs,
-        storage_context=storage_context,
-        embed_model=embed_model,
-        show_progress=True,
-    )
-    print("Ingestion web terminée.")
+    count = add_documents(docs)
+    print(f"Ingestion web terminée : {count} passages écrits.")
 
 
 # ── Main ───────────────────────────────────────────────────────────────────────
@@ -388,7 +347,7 @@ def main():
     parser.add_argument("--url", help="Ingérer une seule URL")
     parser.add_argument("--poc", action="store_true", help="Ingérer uniquement la sélection POC")
     parser.add_argument("--dry-run", action="store_true", help="Scrape + filtre LLM + affiche le résultat, sans ingérer")
-    parser.add_argument("--filter", action="store_true", help="Activer le filtre LLM Mistral avant ingestion")
+    parser.add_argument("--filter", action="store_true", help="Activer le filtre par le modèle de langue avant ingestion")
     args = parser.parse_args()
 
     if args.url:

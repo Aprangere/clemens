@@ -1,3 +1,8 @@
 [theme]
 primaryColor = "#8B1A2F"
 font = "serif"
+
+[server]
+# The file watcher inspects every transformers module and logs long, harmless
+# "No module named 'torchvision'" tracebacks. Restart the app after editing code.
+fileWatcherType = "none"
