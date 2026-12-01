@@ -8,6 +8,8 @@ projet: "[[ClemENS]]"
 
 ## Options de conformité
 
+> Mise à jour 2026-12-01 : ClemENS utilise désormais un modèle Qwen local, avec l'API Groq (données aux États-Unis) en secours si une clé est configurée. L'option 2 ci-dessous (Mistral) n'est plus en place. Le cas Groq reste à évaluer avant tout usage avec de vrais utilisateurs.
+
 ### Option 1 — LLM local (Ollama + Mistral)
 Aucune donnée ne sort du serveur ENS. Solution la plus propre juridiquement, recommandée pour une institution publique française. Aucun DPA nécessaire.
 

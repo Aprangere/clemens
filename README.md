@@ -19,7 +19,8 @@ Question → 20 closest passages → reranker keeps 5 → Qwen writes the answer
 
 | Layer | Choice |
 |---|---|
-| Language model | [Qwen3-4B-Instruct](https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507) (open weights, free), loaded in 4-bit with `transformers` and `bitsandbytes`; or any OpenAI-compatible server |
+| Language model | [Qwen3-4B-Instruct](https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507) (open weights, free), loaded in 4-bit with `transformers` and `bitsandbytes` |
+| Free API backup | Groq free plan, `qwen/qwen3.8-27b`; or any OpenAI-compatible server |
 | Embeddings | [`intfloat/multilingual-e5-base`](https://huggingface.co/intfloat/multilingual-e5-base) (local) |
 | Reranker | [`BAAI/bge-reranker-v2-m3`](https://huggingface.co/BAAI/bge-reranker-v2-m3) (local) |
 | Vector store | ChromaDB (local) |
@@ -55,17 +56,28 @@ The first launch downloads the models (about 11 GB in total) and builds the sear
 
 ## Settings
 
-No account or API key is needed. To change a setting, copy `app/.env.example` to `app/.env`.
+No account or API key is needed to run locally. To change a setting, copy `app/.env.example` to `app/.env`.
 
 | Setting | Purpose |
 |---|---|
-| `LLM_MODEL` | Language model to use |
-| `LLM_API_BASE`, `LLM_API_KEY` | Use a server (Ollama, vLLM, hosted API) instead of running the model here |
+| `GROQ_API_KEY` | Enables the free API backup |
+| `LLM_BACKEND` | `auto` (default), `local` or `api` |
+| `LLM_MODEL` | Local language model |
+| `LLM_API_MODEL`, `LLM_API_BASE`, `LLM_API_KEY` | API model and server (Groq by default; Ollama, vLLM or another provider also work) |
 | `LLM_4BIT` | `0` loads the local model at 16-bit (needs more GPU memory) |
 | `EMBED_MODEL` | Embedding model; each one gets its own index |
 | `RERANK_MODEL` | Reranker; leave empty to disable it on small machines |
 
-Without a suitable GPU, set `LLM_API_BASE`. Questions and retrieved passages are then sent to that server; with the default local model they stay on your machine.
+## Free API backup
+
+1. Create a free account and a key at <https://console.groq.com/keys>.
+2. Add `GROQ_API_KEY=your-key` to `app/.env` (or to the Streamlit Cloud secrets). Never commit it.
+
+With `LLM_BACKEND=auto`, the API is used only when there is no GPU or when the local model fails. A slow GPU does not count as a failure: set `LLM_BACKEND=api` to always use the API.
+
+**Limits** (Groq's published base limits, read in December 2026; check your account): 30 requests per minute, 1,000 per day, 8,000 tokens per minute and 200,000 tokens per day. A question uses roughly 3,000 tokens, so expect about **2 questions per minute and 70 per day**, shared by everyone using the key. This suits a demonstration, not a public launch. Groq lists the default model as a preview, so it could be withdrawn; `openai/gpt-oss-120b` is an alternative.
+
+**Privacy:** through the API, the question and the retrieved passages are sent to Groq and stored data is located in the United States. Groq states that by default it does not retain data from inference requests, except logs kept up to 30 days for troubleshooting or suspected abuse; a zero-data-retention option is available in its Data Controls settings. The app tells users when an answer comes from the API. With the local model, nothing leaves the machine. For European hosting, [OVHcloud AI Endpoints](https://docs.ovhcloud.com/en/guides/public-cloud/ai-machine-learning/ai-endpoints-capabilities) offers an OpenAI-compatible API (anonymous access is limited to 2 requests per minute; not tested with ClemENS).
 
 ## Add sources
 
@@ -134,4 +146,4 @@ Then open a pull request on GitHub, ask for a review and merge it. Never commit 
 - Several sources are dated and some pages cannot be scraped (JavaScript pages, intranet behind login). Check important answers against the source.
 - A small language model can misread a passage or mix up two of them.
 - Each question is answered on its own: the chatbot does not use the conversation history.
-- Hosted deployment without a GPU (such as Streamlit Community Cloud) needs `LLM_API_BASE` and has not been tested with these models; memory may require disabling the reranker.
+- Hosted deployment without a GPU (such as Streamlit Community Cloud) needs the API key and has not been tested with these models; memory may require disabling the reranker.

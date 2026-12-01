@@ -1,9 +1,17 @@
+import logging
 from dataclasses import dataclass
 
 from llama_index.core.schema import MetadataMode, NodeWithScore
 
 import llm
 from retrieval import retrieve
+
+logger = logging.getLogger(__name__)
+
+_UNAVAILABLE = (
+    "⚠️ Je ne peux pas rédiger de réponse pour le moment (modèle indisponible ou quota gratuit atteint). "
+    "Réessayez dans une minute, ou consultez les sources ci-dessous."
+)
 
 _SYSTEM_PROMPT = (
     "Tu es ClemENS, le chatbot administratif de l'ENS (École Normale Supérieure – PSL, rue d'Ulm, Paris). "
@@ -50,7 +58,14 @@ def build_messages(question: str, nodes: list[NodeWithScore]) -> list[dict]:
 class QueryEngine:
     def query(self, question: str) -> Answer:
         nodes = retrieve(question)
-        return Answer(llm.generate(build_messages(question, nodes)), nodes)
+        try:
+            text, from_api = llm.generate_with_origin(build_messages(question, nodes))
+        except Exception:
+            logger.exception("Generation failed")
+            return Answer(_UNAVAILABLE, nodes)
+        if from_api:  # say so: the question left this machine
+            text += f"\n\n*Réponse rédigée par un service externe ({llm.describe_api()}).*"
+        return Answer(text, nodes)
 
 
 def get_query_engine() -> QueryEngine:

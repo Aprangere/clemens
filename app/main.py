@@ -3,7 +3,7 @@ from pathlib import Path
 
 import streamlit as st
 
-from config import LLM_MODEL
+import llm
 from rag import get_query_engine
 
 ASSETS      = Path(__file__).parent / "assets"
@@ -27,7 +27,9 @@ with st.sidebar:
         "documents et informations administratives de l'ENS."
     )
     st.markdown("---")
-    st.caption(f"Propulsé par {LLM_MODEL.split('/')[-1]} · RAG · LlamaIndex")
+    st.caption(f"Propulsé par {llm.describe()} · RAG · LlamaIndex")
+    if llm.uses_api():
+        st.caption("Vos questions sont envoyées à ce service externe : évitez les données personnelles.")
 
 # ── Header ────────────────────────────────────────────────────────────────────
 

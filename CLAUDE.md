@@ -50,7 +50,7 @@ ClemENS/
 
 | Couche | Choix |
 |---|---|
-| LLM | `Qwen/Qwen3-4B-Instruct-2507` local en 4-bit (ou serveur via `LLM_API_BASE`) |
+| LLM | `Qwen/Qwen3-4B-Instruct-2507` local en 4-bit ; secours gratuit : API Groq `qwen/qwen3.8-27b` (`GROQ_API_KEY`) |
 | Embeddings | `intfloat/multilingual-e5-base` (local) |
 | Reranker | `BAAI/bge-reranker-v2-m3` (local) |
 | Vector store | ChromaDB (local, persistant) |
@@ -117,7 +117,7 @@ FAQs DG : JS-rendues → contenu vide. À ingérer manuellement en `.txt`.
 
 ## RGPD
 
-Avec le modèle local (défaut), les questions ne quittent pas la machine. Avec `LLM_API_BASE`, elles sont envoyées au serveur choisi. Voir `RGPD-conformite.md`.
+Avec le modèle local (défaut), les questions ne quittent pas la machine. Avec l'API de secours (sans GPU, en cas d'échec, ou `LLM_BACKEND=api`), elles sont envoyées au serveur choisi (Groq : États-Unis). Voir `RGPD-conformite.md`.
 
 ## Règles
 

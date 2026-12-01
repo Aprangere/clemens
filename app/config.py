@@ -24,13 +24,19 @@ def _setting(name: str, default: str = "") -> str:
 
 # ── Language model ────────────────────────────────────────────────────────────
 
-LLM_MODEL = _setting("LLM_MODEL", "Qwen/Qwen3-4B-Instruct-2507")
-LLM_4BIT = _setting("LLM_4BIT", "1") != "0"  # compress the local model on GPU
+# "auto": local model if there is a GPU, API otherwise or on failure.
+# "local" or "api" force one of the two.
+LLM_BACKEND = _setting("LLM_BACKEND", "auto").lower()
 LLM_MAX_TOKENS = int(_setting("LLM_MAX_TOKENS", "500"))
 
-# Leave empty to run the model on this machine. Otherwise: an OpenAI-compatible server.
-LLM_API_BASE = _setting("LLM_API_BASE")
-LLM_API_KEY = _setting("LLM_API_KEY")
+# Local model
+LLM_MODEL = _setting("LLM_MODEL", "Qwen/Qwen3-4B-Instruct-2507")
+LLM_4BIT = _setting("LLM_4BIT", "1") != "0"  # compress the local model on GPU
+
+# API: any OpenAI-compatible server. Default: Groq's free plan, active once a key is set.
+LLM_API_BASE = _setting("LLM_API_BASE", "https://api.groq.com/openai/v1")
+LLM_API_MODEL = _setting("LLM_API_MODEL", "qwen/qwen3.8-27b")
+LLM_API_KEY = _setting("LLM_API_KEY") or _setting("GROQ_API_KEY")
 
 # ── Retrieval ─────────────────────────────────────────────────────────────────
 
