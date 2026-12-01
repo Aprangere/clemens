@@ -27,7 +27,7 @@ MISTRAL_MODEL = "mistral-small-latest"
 
 # ── Retrieval ─────────────────────────────────────────────────────────────────
 
-EMBED_MODEL = _setting("EMBED_MODEL", "BAAI/bge-m3")
+EMBED_MODEL = _setting("EMBED_MODEL", "intfloat/multilingual-e5-base")
 RERANK_MODEL = _setting("RERANK_MODEL", "BAAI/bge-reranker-v2-m3")  # "" disables reranking
 
 # Passage size and overlap, in tokens of the embedding model.

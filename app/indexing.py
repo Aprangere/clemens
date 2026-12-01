@@ -23,6 +23,7 @@ from pathlib import Path
 
 import chromadb
 import torch
+from huggingface_hub.constants import HF_HUB_CACHE
 from llama_index.core import Document, StorageContext, VectorStoreIndex
 from llama_index.core.node_parser import SentenceSplitter
 from llama_index.embeddings.huggingface import HuggingFaceEmbedding
@@ -78,6 +79,7 @@ def get_embed_model() -> HuggingFaceEmbedding:
         query_instruction=query_prefix,
         text_instruction=text_prefix,
         embed_batch_size=16,
+        cache_folder=HF_HUB_CACHE,  # otherwise LlamaIndex downloads a second copy
         **kwargs,
     )
 
