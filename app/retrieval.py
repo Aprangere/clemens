@@ -1,7 +1,9 @@
 """
-Find the passages that answer a question, in two steps:
-1. the embedding model selects TOP_K candidates from the index;
-2. a reranker reads each (question, passage) pair and keeps the best TOP_N.
+Find the passages that answer a question, in three steps:
+1. the embedding model finds the small pieces closest to the question;
+2. each piece is replaced by the whole passage it comes from ("small-to-big"),
+   until there are TOP_K different passages;
+3. a reranker reads each (question, passage) pair and keeps the best TOP_N.
 """
 
 from functools import lru_cache
@@ -11,12 +13,41 @@ import torch
 from llama_index.core import VectorStoreIndex
 from llama_index.core.bridge.pydantic import PrivateAttr
 from llama_index.core.postprocessor.types import BaseNodePostprocessor
-from llama_index.core.schema import MetadataMode, NodeWithScore, QueryBundle
+from llama_index.core.schema import MetadataMode, NodeWithScore, QueryBundle, TextNode
 from llama_index.vector_stores.chroma import ChromaVectorStore
 from sentence_transformers import CrossEncoder
 
-from config import RERANK_MODEL, TOP_K, TOP_N
-from indexing import ensure_index, get_embed_model
+from config import CHILD_SIZE, RERANK_MODEL, TOP_K, TOP_N
+from indexing import PARENT_KEYS, ensure_index, get_embed_model
+
+# Several pieces often belong to the same passage: fetch more pieces than passages wanted.
+_PIECES_PER_PASSAGE = 4
+
+
+class ParentExpander(BaseNodePostprocessor):
+    """Replace small pieces by their passages, keeping the order of the best piece."""
+
+    limit: int
+
+    def _postprocess_nodes(
+        self,
+        nodes: List[NodeWithScore],
+        query_bundle: Optional[QueryBundle] = None,
+    ) -> List[NodeWithScore]:
+        passages = {}
+        for hit in nodes:  # best first
+            piece = hit.node
+            parent_id = piece.metadata["parent_id"]
+            if parent_id not in passages:
+                passage = TextNode(
+                    id_=parent_id,
+                    text=piece.metadata["parent_text"],
+                    metadata={k: v for k, v in piece.metadata.items() if k not in PARENT_KEYS},
+                    excluded_embed_metadata_keys=piece.excluded_embed_metadata_keys,
+                    excluded_llm_metadata_keys=piece.excluded_llm_metadata_keys,
+                )
+                passages[parent_id] = NodeWithScore(node=passage, score=hit.score)
+        return list(passages.values())[: self.limit]
 
 
 class LocalReranker(BaseNodePostprocessor):
@@ -57,17 +88,18 @@ def _load_reranker() -> LocalReranker:
     return LocalReranker(RERANK_MODEL, TOP_N)
 
 
-def get_search_settings(top_n: int = TOP_N) -> dict:
-    """Arguments shared by the retriever and the query engine."""
-    if not RERANK_MODEL:  # reranking disabled
-        return {"similarity_top_k": top_n, "node_postprocessors": []}
-    reranker = _load_reranker().model_copy(update={"top_n": top_n})
-    return {"similarity_top_k": max(TOP_K, top_n), "node_postprocessors": [reranker]}
-
-
 def retrieve(question: str, top_n: int = TOP_N) -> List[NodeWithScore]:
-    settings = get_search_settings(top_n)
-    nodes = get_index().as_retriever(similarity_top_k=settings["similarity_top_k"]).retrieve(question)
-    for postprocessor in settings["node_postprocessors"]:
-        nodes = postprocessor.postprocess_nodes(nodes, query_str=question)
+    # Without a reranker there is nothing to narrow down: ask for top_n passages directly.
+    candidates = max(TOP_K, top_n) if RERANK_MODEL else top_n
+
+    steps = []
+    if CHILD_SIZE:
+        steps.append(ParentExpander(limit=candidates))
+    if RERANK_MODEL:
+        steps.append(_load_reranker().model_copy(update={"top_n": top_n}))
+
+    searched = candidates * _PIECES_PER_PASSAGE if CHILD_SIZE else candidates
+    nodes = get_index().as_retriever(similarity_top_k=searched).retrieve(question)
+    for step in steps:
+        nodes = step.postprocess_nodes(nodes, query_str=question)
     return nodes

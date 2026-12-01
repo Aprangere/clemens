@@ -11,8 +11,8 @@ At the ENS, useful information is scattered across the websites of the school, t
 ClemENS uses retrieval-augmented generation (RAG): it first finds the relevant passages in the collected documents, then asks a language model to answer from those passages only.
 
 ```text
-PDFs, text files, web pages → clean text → passages → embeddings → vector index
-Question → 20 closest passages → reranker keeps 5 → Qwen writes the answer + sources
+PDFs, text files, web pages → clean text → passages (400 tokens) → small pieces (100) → embeddings → vector index
+Question → closest pieces → their passages (20) → reranker keeps 5 → Qwen writes the answer + sources
 ```
 
 ## Stack
@@ -67,6 +67,7 @@ No account or API key is needed to run locally. To change a setting, copy `app/.
 | `LLM_4BIT` | `0` loads the local model at 16-bit (needs more GPU memory) |
 | `EMBED_MODEL` | Embedding model; each one gets its own index |
 | `RERANK_MODEL` | Reranker; leave empty to disable it on small machines |
+| `CHILD_SIZE` | Size of the searched pieces ("small-to-big"); `0` searches whole passages |
 
 ## Free API backup
 
@@ -106,7 +107,7 @@ python app/evaluate.py --misses
 | New embeddings and passages, no reranker | 53% | 92% |
 | New embeddings and passages, with reranker | 87% | 100% |
 
-Read these numbers with care: the set is small, was written from the documents rather than collected from students, and has not been reviewed. It measures retrieval only, not the quality of the written answers.
+These numbers were measured before small-to-big search was added. Read them with care: the set is small, was written from the documents rather than collected from students, and has not been reviewed. It measures retrieval only, not the quality of the written answers.
 
 ## Project layout
 

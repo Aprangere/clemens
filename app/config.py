@@ -43,11 +43,18 @@ LLM_API_KEY = _setting("LLM_API_KEY") or _setting("GROQ_API_KEY")
 EMBED_MODEL = _setting("EMBED_MODEL", "intfloat/multilingual-e5-base")
 RERANK_MODEL = _setting("RERANK_MODEL", "BAAI/bge-reranker-v2-m3")  # "" disables reranking
 
-# Passage size and overlap, in tokens of the embedding model.
+# Passage size and overlap, in tokens of the embedding model. These passages are what the
+# reranker and the language model read: keep CHUNK_SIZE around 400, as the reranker
+# reads at most 512 tokens for the question and the passage together.
 CHUNK_SIZE = int(_setting("CHUNK_SIZE", "400"))
 CHUNK_OVERLAP = int(_setting("CHUNK_OVERLAP", "60"))
 
-TOP_K = int(_setting("TOP_K", "20"))  # candidates taken from the index
+# "Small-to-big": each passage is cut into small pieces, which are what the search compares
+# with the question; a matching piece brings back its whole passage. CHILD_SIZE=0 disables it.
+CHILD_SIZE = int(_setting("CHILD_SIZE", "100"))
+CHILD_OVERLAP = int(_setting("CHILD_OVERLAP", "20"))
+
+TOP_K = int(_setting("TOP_K", "20"))  # candidate passages given to the reranker
 TOP_N = int(_setting("TOP_N", "5"))  # passages given to the language model
 
 # ── Paths ─────────────────────────────────────────────────────────────────────

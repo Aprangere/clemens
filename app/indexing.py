@@ -26,10 +26,13 @@ import torch
 from huggingface_hub.constants import HF_HUB_CACHE
 from llama_index.core import Document, StorageContext, VectorStoreIndex
 from llama_index.core.node_parser import SentenceSplitter
+from llama_index.core.schema import MetadataMode, TextNode
 from llama_index.embeddings.huggingface import HuggingFaceEmbedding
 from llama_index.vector_stores.chroma import ChromaVectorStore
 
 from config import (
+    CHILD_OVERLAP,
+    CHILD_SIZE,
     CHUNK_OVERLAP,
     CHUNK_SIZE,
     EMBED_MODEL,
@@ -49,6 +52,7 @@ _PREFIXES = {
 }
 
 _METADATA_KEYS = ("file_name", "title", "page", "source", "type")
+PARENT_KEYS = ("parent_id", "parent_text")  # carried by each small piece
 
 # PDFs produced by LaTeX often store "é" as an accent followed by the letter ("´e").
 _SPACING_ACCENTS = {"´": "́", "`": "̀", "ˆ": "̂", "¨": "̈", "¸": "̧"}
@@ -85,29 +89,52 @@ def get_embed_model() -> HuggingFaceEmbedding:
 
 
 def _collection_name() -> str:
-    # One collection per model and chunk size: vectors from different setups never mix.
+    # One collection per model and passage sizes: vectors from different setups never mix.
     slug = re.sub(r"[^a-zA-Z0-9]+", "-", EMBED_MODEL.split("/")[-1]).strip("-")
-    return f"clemens-{slug}-{CHUNK_SIZE}-{CHUNK_OVERLAP}"
+    name = f"clemens-{slug}-{CHUNK_SIZE}-{CHUNK_OVERLAP}"
+    return f"{name}-{CHILD_SIZE}-{CHILD_OVERLAP}" if CHILD_SIZE else name
 
 
 def _client():
     return chromadb.PersistentClient(path=INDEX_PATH)
 
 
-def _split(documents: list[Document]):
+def _splitter(size: int, overlap: int) -> SentenceSplitter:
     tokenizer = get_embed_model()._model.tokenizer
-    splitter = SentenceSplitter(
-        chunk_size=CHUNK_SIZE,
-        chunk_overlap=CHUNK_OVERLAP,
+    return SentenceSplitter(
+        chunk_size=size,
+        chunk_overlap=overlap,
         tokenizer=lambda t: tokenizer.encode(t, add_special_tokens=False, verbose=False),
     )
+
+
+def _cut_into_pieces(passages):
+    """Cut each passage into small pieces that remember the passage they come from."""
+    splitter = _splitter(CHILD_SIZE, CHILD_OVERLAP)
+    pieces = []
+    for passage in passages:
+        title = passage.get_metadata_str(mode=MetadataMode.EMBED)
+        for text in splitter.split_text_metadata_aware(passage.text, title):
+            pieces.append(
+                TextNode(
+                    text=text,
+                    metadata={**passage.metadata, "parent_id": passage.node_id, "parent_text": passage.text},
+                    excluded_embed_metadata_keys=[*passage.excluded_embed_metadata_keys, *PARENT_KEYS],
+                    excluded_llm_metadata_keys=[*passage.excluded_llm_metadata_keys, *PARENT_KEYS],
+                )
+            )
+    return pieces
+
+
+def _split(documents: list[Document]):
     for doc in documents:
         if doc.metadata.get("source", "").lower().endswith(".pdf"):
             doc.set_content(repair_pdf_accents(doc.text))
         # Only the title is embedded along with the passage.
         doc.excluded_embed_metadata_keys = [k for k in _METADATA_KEYS if k != "title"]
         doc.excluded_llm_metadata_keys = ["file_name", "type"]
-    return splitter.get_nodes_from_documents(documents)
+    passages = _splitter(CHUNK_SIZE, CHUNK_OVERLAP).get_nodes_from_documents(documents)
+    return _cut_into_pieces(passages) if CHILD_SIZE else passages
 
 
 def _write(collection, documents: list[Document]) -> int:
@@ -181,7 +208,7 @@ def ensure_index(rebuild: bool = False):
     if documents:
         print(f"Construction de l'index avec {EMBED_MODEL} ({len(documents)} documents)...")
         count = _write(collection, documents)
-        print(f"Index prêt : {count} passages.")
+        print(f"Index prêt : {count} morceaux indexés.")
     collection.modify(metadata={"complete": True})
     return collection
 
@@ -196,4 +223,4 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--rebuild", action="store_true", help="Reconstruire l'index de zéro")
     args = parser.parse_args()
-    print(f"{ensure_index(rebuild=args.rebuild).count()} passages dans l'index.")
+    print(f"{ensure_index(rebuild=args.rebuild).count()} morceaux dans l'index.")
