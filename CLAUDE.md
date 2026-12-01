@@ -22,15 +22,20 @@ ClemENS est un chatbot RAG (Retrieval-Augmented Generation) pour aider étudiant
 ClemENS/
   app/
     main.py            ← app Streamlit (fichier principal)
-    config.py          ← chemins, modèles, clés API (TOP_K=12)
-    rag.py             ← pipeline RAG (LlamaIndex + ChromaDB + Mistral)
-    ingest.py          ← ingestion PDFs + TXTs → ChromaDB
-    ingest_web.py      ← ingestion pages HTML → ChromaDB
+    config.py          ← chemins, modèles, réglages (TOP_K=20, TOP_N=5)
+    rag.py             ← prompt et réponse
+    retrieval.py       ← recherche + reranking
+    llm.py             ← modèle de langue (local ou serveur compatible OpenAI)
+    indexing.py        ← nettoyage, découpage, index
+    evaluate.py        ← scores de recherche (questions dans eval/)
+    ingest.py          ← ingestion PDFs + TXTs → index
+    ingest_web.py      ← ingestion pages HTML → index
     scrape_sources.py  ← crawl ENS, seeds depuis Data.md
     data/              ← PDFs et TXTs à ingérer (ne pas committer les scannés)
-    chroma_db/         ← base vectorielle (ne pas committer)
+    chroma_db/         ← ancienne base, textes sources (lecture seule)
+    index_db/          ← index de recherche local (ne pas committer)
     assets/            ← logos (clemens5upgrade.png, logo-ens-transparent.png...)
-    .env               ← MISTRAL_API_KEY (ne pas committer)
+    .env               ← réglages optionnels, voir .env.example (ne pas committer)
     .streamlit/
       config.toml      ← thème ENS (primaryColor bordeaux)
   .streamlit/
@@ -45,8 +50,9 @@ ClemENS/
 
 | Couche | Choix |
 |---|---|
-| LLM | Mistral API (`mistral-small-latest`) via OpenAILike |
-| Embeddings | `sentence-transformers/paraphrase-multilingual-mpnet-base-v2` (local) |
+| LLM | `Qwen/Qwen3-4B-Instruct-2507` local en 4-bit (ou serveur via `LLM_API_BASE`) |
+| Embeddings | `intfloat/multilingual-e5-base` (local) |
+| Reranker | `BAAI/bge-reranker-v2-m3` (local) |
 | Vector store | ChromaDB (local, persistant) |
 | RAG framework | LlamaIndex |
 | UI | Streamlit |
@@ -70,8 +76,11 @@ python app/scrape_sources.py --dg-only --download
 # Scraping départements (seeds depuis Data.md, skip DG+ENS déjà faits)
 python app/scrape_sources.py --dept-only --download --update
 
-# Repartir de zéro
-rm -rf app/chroma_db
+# Repartir des textes stockés dans le dépôt
+python app/indexing.py --rebuild
+
+# Mesurer la recherche (avant et après tout changement)
+python app/evaluate.py --misses
 ```
 
 ## Sources actuelles dans app/data/
@@ -108,11 +117,12 @@ FAQs DG : JS-rendues → contenu vide. À ingérer manuellement en `.txt`.
 
 ## RGPD
 
-Mistral API avec DPA (entreprise FR, hébergement EU, données non utilisées pour entraînement). Voir `RGPD-conformite.md`.
+Avec le modèle local (défaut), les questions ne quittent pas la machine. Avec `LLM_API_BASE`, elles sont envoyées au serveur choisi. Voir `RGPD-conformite.md`.
 
 ## Règles
 
-- Ne jamais committer `chroma_db/` ni `.env`
-- Les ingestions sont **cumulatives** — pour repartir de zéro : `rm -rf app/chroma_db`
+- Dépôt collaboratif : travailler sur une branche, jamais directement sur `main`, puis pull request
+- Ne jamais committer `index_db/` ni `.env` ; ne pas modifier `chroma_db/` (décision en attente)
+- Les ingestions sont **cumulatives** et locales — pour repartir de zéro : `python app/indexing.py --rebuild`
 - `ingest.py` lit les `.pdf` ET les `.txt` dans `app/data/`
-- TOP_K = 12 (ajusté après problèmes de bruit avec TOP_K=5)
+- 20 candidats (TOP_K) puis 5 passages après reranking (TOP_N)
