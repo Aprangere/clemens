@@ -26,9 +26,11 @@ import torch
 from huggingface_hub.constants import HF_HUB_CACHE
 from llama_index.core import Document, StorageContext, VectorStoreIndex
 from llama_index.core.node_parser import SentenceSplitter
+from llama_index.core.node_parser.text.utils import split_by_sentence_tokenizer_internal
 from llama_index.core.schema import MetadataMode, TextNode
 from llama_index.embeddings.huggingface import HuggingFaceEmbedding
 from llama_index.vector_stores.chroma import ChromaVectorStore
+from nltk.tokenize import PunktSentenceTokenizer
 
 from config import (
     CHILD_OVERLAP,
@@ -101,7 +103,11 @@ def _client():
 
 def _splitter(size: int, overlap: int) -> SentenceSplitter:
     tokenizer = get_embed_model()._model.tokenizer
+    # Same sentence splitter as the default one, which also tries to download NLTK word
+    # lists it does not need here: that download fails on Streamlit Cloud.
+    sentences = PunktSentenceTokenizer()
     return SentenceSplitter(
+        chunking_tokenizer_fn=lambda t: split_by_sentence_tokenizer_internal(t, sentences),
         chunk_size=size,
         chunk_overlap=overlap,
         tokenizer=lambda t: tokenizer.encode(t, add_special_tokens=False, verbose=False),
