@@ -56,6 +56,15 @@ def uses_api() -> bool:
     return _api_is_backup() and (_local_unavailable or not _has_gpu())
 
 
+def can_switch() -> bool:
+    """True when the user can choose: automatic mode, a working GPU and an API key."""
+    return _api_is_backup() and _has_gpu() and not _local_unavailable
+
+
+def describe_local() -> str:
+    return LLM_MODEL.split("/")[-1]
+
+
 def describe_api() -> str:
     return f"{LLM_API_MODEL.split('/')[-1]} via {urlparse(LLM_API_BASE).hostname}"
 
@@ -159,10 +168,17 @@ def _generate_local(messages: list[dict], max_tokens: int) -> str:
 
 
 def generate_with_origin(
-    messages: list[dict], max_tokens: int = LLM_MAX_TOKENS
+    messages: list[dict], max_tokens: int = LLM_MAX_TOKENS, backend: str | None = None
 ) -> tuple[str, bool]:
-    """Return the text, and whether it came from the API."""
-    if not uses_api():
+    """
+    Return the text, and whether it came from the API.
+
+    backend: "local" or "api" for the user's own choice, None for the configured behaviour.
+    With "local", nothing is ever sent to the API, even if the local model fails.
+    """
+    if backend == "local":
+        return _generate_local(messages, max_tokens), False
+    if backend != "api" and not uses_api():
         try:
             return _generate_local(messages, max_tokens), False
         except Exception:

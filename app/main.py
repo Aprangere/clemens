@@ -27,8 +27,17 @@ with st.sidebar:
         "documents et informations administratives de l'ENS."
     )
     st.markdown("---")
-    st.caption(f"Propulsé par {llm.describe()} · RAG · LlamaIndex")
-    if llm.uses_api():
+    backend = None  # None: the configured behaviour
+    if llm.can_switch():
+        use_api = st.toggle(
+            "Réponse en ligne (plus rapide)",
+            help="Désactivé : le modèle tourne sur cet ordinateur et vos questions n'en sortent pas.",
+        )
+        backend = "api" if use_api else "local"
+    external = backend == "api" or (backend is None and llm.uses_api())
+    model = llm.describe_api() if external else llm.describe_local()
+    st.caption(f"Propulsé par {model} · RAG · LlamaIndex")
+    if external:
         st.caption("Vos questions sont envoyées à ce service externe : évitez les données personnelles.")
 
 # ── Header ────────────────────────────────────────────────────────────────────
@@ -73,7 +82,7 @@ if prompt := st.chat_input("Posez votre question..."):
 
     with st.chat_message("assistant", avatar=AVATAR_BOT):
         with st.spinner("Recherche en cours..."):
-            response = query_engine.query(prompt)
+            response = query_engine.query(prompt, backend=backend)
 
         answer = str(response)
 
