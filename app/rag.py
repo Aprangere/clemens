@@ -56,10 +56,12 @@ def build_messages(question: str, nodes: list[NodeWithScore]) -> list[dict]:
 
 
 class QueryEngine:
-    def query(self, question: str) -> Answer:
+    def query(self, question: str, backend: str | None = None) -> Answer:
         nodes = retrieve(question)
         try:
-            text, from_api = llm.generate_with_origin(build_messages(question, nodes))
+            text, from_api = llm.generate_with_origin(
+                build_messages(question, nodes), backend=backend
+            )
         except Exception:
             logger.exception("Generation failed")
             return Answer(_UNAVAILABLE, nodes)

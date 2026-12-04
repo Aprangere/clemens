@@ -100,6 +100,8 @@ No account or API key is needed to run locally. To change a setting, copy `app/.
 
 ## Free API backup
 
+On a machine with a GPU and an API key set, a switch in the sidebar lets each user choose between the local model (default, questions stay on the machine) and the API (faster).
+
 1. Create a free account and a key at <https://console.groq.com/keys>.
 2. Add `GROQ_API_KEY=your-key` to `app/.env` (or to the Streamlit Cloud secrets). Never commit it.
 
