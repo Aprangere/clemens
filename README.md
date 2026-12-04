@@ -122,6 +122,8 @@ python app/ingest_web.py --url https://...
 python app/indexing.py --rebuild # reset the index to the repository's stored texts
 ```
 
+A ready-made copy of the index (`app/index_prebuilt/`) is used on first start. After changing the sources or the passage settings, rebuild it with `INDEX_PATH=app/index_prebuilt python app/indexing.py --rebuild` and commit it.
+
 The index is local: after an ingestion, your collaborators do not receive the new passages automatically. Commit new files in `app/data/` or new URLs in `app/ingest_web.py`, and each person runs the ingestion. `--rebuild` discards local ingestions.
 
 ## Evaluation

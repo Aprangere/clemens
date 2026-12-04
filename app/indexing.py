@@ -41,6 +41,7 @@ from config import (
     INDEX_PATH,
     LEGACY_CHROMA_COLLECTION,
     LEGACY_CHROMA_PATH,
+    PREBUILT_INDEX_PATH,
 )
 
 # Some models expect a prefix that tells queries and passages apart.
@@ -98,6 +99,9 @@ def _collection_name() -> str:
 
 
 def _client():
+    # Work on a copy of the committed index: opening a Chroma database can modify its files.
+    if not Path(INDEX_PATH).exists() and Path(PREBUILT_INDEX_PATH).exists():
+        shutil.copytree(PREBUILT_INDEX_PATH, INDEX_PATH)
     return chromadb.PersistentClient(path=INDEX_PATH)
 
 
