@@ -2,6 +2,7 @@ import base64
 from pathlib import Path
 
 import streamlit as st
+from llama_index.core.schema import MetadataMode
 
 import llm
 from rag import get_query_engine
@@ -70,10 +71,21 @@ GREETING = (
 if "messages" not in st.session_state:
     st.session_state.messages = [{"role": "assistant", "content": GREETING}]
 
+def show_passages(passages):
+    """Les extraits transmis au modèle, pour vérifier une réponse."""
+    if not passages:
+        return
+    with st.expander(f"Passages consultés ({len(passages)})"):
+        for i, (label, text) in enumerate(passages, 1):
+            st.caption(f"[{i}] {label}")
+            st.text(text)  # texte brut : le contenu des pages n'est pas interprété
+
+
 for msg in st.session_state.messages:
     avatar = AVATAR_BOT if msg["role"] == "assistant" else AVATAR_USER
     with st.chat_message(msg["role"], avatar=avatar):
         st.markdown(msg["content"])
+        show_passages(msg.get("passages"))
 
 if prompt := st.chat_input("Posez votre question..."):
     st.session_state.messages.append({"role": "user", "content": prompt})
@@ -81,7 +93,10 @@ if prompt := st.chat_input("Posez votre question..."):
         st.markdown(prompt)
 
     with st.chat_message("assistant", avatar=AVATAR_BOT):
-        with st.spinner("Recherche en cours..."):
+        waiting = "Recherche en cours..."
+        if not external:  # médiane mesurée avec Qwen sur RTX 3070 Laptop (8 Go)
+            waiting += " Le modèle local répond en 15 secondes environ (médiane) : restez sur cette page."
+        with st.spinner(waiting):
             response = query_engine.query(prompt, backend=backend)
 
         answer = str(response)
@@ -104,5 +119,13 @@ if prompt := st.chat_input("Posez votre question..."):
             answer += "\n\n---\n*Sources : " + " · ".join(sources_md) + "*"
 
         st.markdown(answer)
+        passages = [
+            (
+                n.node.metadata.get("title") or n.node.metadata.get("source", ""),
+                n.node.get_content(metadata_mode=MetadataMode.NONE),
+            )
+            for n in response.source_nodes
+        ]
+        show_passages(passages)
 
-    st.session_state.messages.append({"role": "assistant", "content": answer})
+    st.session_state.messages.append({"role": "assistant", "content": answer, "passages": passages})
