@@ -49,9 +49,9 @@ RERANK_MODEL = _setting("RERANK_MODEL", "BAAI/bge-reranker-v2-m3")  # "" disable
 CHUNK_SIZE = int(_setting("CHUNK_SIZE", "400"))
 CHUNK_OVERLAP = int(_setting("CHUNK_OVERLAP", "60"))
 
-# "Small-to-big": each passage is cut into small pieces, which are what the search compares
-# with the question; a matching piece brings back its whole passage. CHILD_SIZE=0 disables it.
-CHILD_SIZE = int(_setting("CHILD_SIZE", "100"))
+# "Small-to-big" (off by default: it scored lower on our test set): with CHILD_SIZE > 0, each
+# passage is cut into pieces of that size, which are searched and bring back the whole passage.
+CHILD_SIZE = int(_setting("CHILD_SIZE", "0"))
 CHILD_OVERLAP = int(_setting("CHILD_OVERLAP", "20"))
 
 TOP_K = int(_setting("TOP_K", "20"))  # candidate passages given to the reranker

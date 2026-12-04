@@ -1,7 +1,7 @@
 """
 Find the passages that answer a question, in three steps:
 1. the embedding model finds the small pieces closest to the question;
-2. each piece is replaced by the whole passage it comes from ("small-to-big"),
+2. each piece is replaced by the whole passage it comes from ("small-to-big", only if CHILD_SIZE > 0),
    until there are TOP_K different passages;
 3. a reranker reads each (question, passage) pair and keeps the best TOP_N.
 """

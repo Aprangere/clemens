@@ -16,9 +16,8 @@ flowchart TB
         S["Sources<br/>PDF and text files, ENS web pages"]
         C["Collection and cleaning<br/>PyMuPDF, BeautifulSoup, accent repair"]
         P["Passages<br/>about 400 tokens"]
-        K["Small pieces<br/>about 100 tokens"]
         E["Embedding model<br/>multilingual-e5-base"]
-        S --> C --> P --> K --> E
+        S --> C --> P --> E
     end
 
     DB[("Vector index<br/>ChromaDB")]
@@ -27,14 +26,13 @@ flowchart TB
     subgraph ASK["2. Answering a question"]
         Q["Question<br/>Streamlit interface"]
         QE["Embedding model<br/>multilingual-e5-base"]
-        SEARCH["Search<br/>closest small pieces"]
-        EXP["Small-to-big<br/>20 passages containing those pieces"]
+        SEARCH["Search<br/>20 closest passages"]
         R["Reranker<br/>bge-reranker-v2-m3<br/>keeps the best 5"]
         CHOICE{"Which<br/>language model?"}
         L["Local model<br/>Qwen3-4B-Instruct, 4-bit"]
         A["API backup<br/>Groq, OpenRouter or other"]
         OUT["Answer with sources"]
-        Q --> QE --> SEARCH --> EXP --> R --> CHOICE
+        Q --> QE --> SEARCH --> R --> CHOICE
         Q -. "question" .-> R
         CHOICE -- "default with a GPU" --> L --> OUT
         CHOICE -- "key set, and no GPU,<br/>local failure or LLM_BACKEND=api" --> A --> OUT
@@ -43,7 +41,7 @@ flowchart TB
     DB --> SEARCH
 ```
 
-The reranker and the language model read whole passages; only the search works on small pieces. Everything runs on your machine unless the API backup is used.
+Everything runs on your machine unless the API backup is used.
 
 ## Stack
 
@@ -51,7 +49,7 @@ The reranker and the language model read whole passages; only the search works o
 |---|---|
 | Language model | [Qwen3-4B-Instruct](https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507) (open weights, free), loaded in 4-bit with `transformers` and `bitsandbytes` |
 | Free API backup | Groq (`qwen/qwen3.8-27b`, default), OpenRouter, or any OpenAI-compatible server |
-| Search strategy | Small-to-big, then reranking |
+| Search strategy | Embedding search, then reranking |
 | Embeddings | [`intfloat/multilingual-e5-base`](https://huggingface.co/intfloat/multilingual-e5-base) (local) |
 | Reranker | [`BAAI/bge-reranker-v2-m3`](https://huggingface.co/BAAI/bge-reranker-v2-m3) (local) |
 | Vector store | ChromaDB (local) |
@@ -98,7 +96,7 @@ No account or API key is needed to run locally. To change a setting, copy `app/.
 | `LLM_4BIT` | `0` loads the local model at 16-bit (needs more GPU memory) |
 | `EMBED_MODEL` | Embedding model; each one gets its own index |
 | `RERANK_MODEL` | Reranker; leave empty to disable it on small machines |
-| `CHILD_SIZE` | Size of the searched pieces ("small-to-big"); `0` searches whole passages |
+| `CHILD_SIZE` | Off (`0`) by default; a size such as `100` searches small pieces and returns their whole passage ("small-to-big") |
 
 ## Free API backup
 
@@ -130,11 +128,13 @@ The index is local: after an ingestion, your collaborators do not receive the ne
 python app/evaluate.py --misses                    # retrieval, 38 questions
 python app/evaluate.py --set benchmark             # retrieval, 20 questions
 python app/evaluate.py --set benchmark --answers   # also generate and check answers
+python app/evaluate.py --set benchmark --judge     # also have the language model grade them
 ```
 
 | File in `app/eval/` | Content |
 |---|---|
 | `benchmark.json` | 20 questions whose answer is in the documents, and 5 whose answer is not (ClemENS should say it does not know) |
+| `test.json` | 20 + 5 further questions, written by an AI assistant after the settings were fixed, run once |
 | `questions.json` | 38 answerable questions, from which the 20 were taken |
 
 Retrieval scores use the answerable questions only: a passage counts when it comes from an expected source and contains the expected answer. With `--answers`, an answer is flagged when it lacks the expected text, or, for the 5 others, when it does not admit ignorance. These are pattern checks: **read the answers**, since a flagged answer can be right and a passing one can be wrong.
