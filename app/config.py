@@ -66,6 +66,10 @@ DATA_PATH = os.path.join(_BASE_DIR, "data")
 # Search index, built locally (not committed).
 INDEX_PATH = _setting("INDEX_PATH", os.path.join(_BASE_DIR, "index_db"))
 
+# Ready-made index committed to the repository, copied to INDEX_PATH when there is none yet:
+# computing it takes more than 20 minutes on a server without a GPU.
+PREBUILT_INDEX_PATH = os.path.join(_BASE_DIR, "index_prebuilt")
+
 # Committed database holding the original texts. Only read, never written.
 LEGACY_CHROMA_PATH = os.path.join(_BASE_DIR, "chroma_db")
 LEGACY_CHROMA_COLLECTION = "clemens"
