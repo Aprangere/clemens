@@ -5,6 +5,13 @@ app/.env
 # Python virtual environment (RAG deps are on global Python, not this venv)
 app/venv/
 venv/
+.venv/
+.cache/
+.pytest_cache/
+*.log
+.env.*
+!.env.example
+secrets.toml
 __pycache__/
 *.pyc
 
