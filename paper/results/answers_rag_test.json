@@ -1,0 +1,127 @@
+[
+ {
+  "question": "Combien de livres puis-je emprunter à la bibliothèque d'Ulm-Jourdan, et pour combien de temps ?",
+  "reply": "À la bibliothèque d’Ulm-Jourdan, tu peux emprunter **jusqu’à 20 ouvrages** pour une durée de **un mois**, renouvelable **deux fois**.\n\n👉 Plus d’infos sur le site : [https://rentree.ens.psl.eu/fr/bibliotheques](https://rentree.ens.psl.eu/fr/bibliotheques)",
+  "seconds": 8.427069400000619
+ },
+ {
+  "question": "Combien de places assises y a-t-il dans la salle de lecture de la bibliothèque de maths-info ?",
+  "reply": "Il y a **96 places assises** dans la salle de lecture de la bibliothèque de maths-info.",
+  "seconds": 3.2969439000007696
+ },
+ {
+  "question": "Où se trouvent les salles informatiques en libre-service sur le campus Jourdan ?",
+  "reply": "Les salles informatiques en libre-service sur le campus Jourdan se trouvent au **rez-de-chaussée du bâtiment Hypnos**. \n\n👉 [Lien vers la page des services numériques](https://rentree.ens.psl.eu/fr/services-numeriques)  \n👉 [Lien vers la FAQ sur les salles informatiques](https://rentree.ens.psl.eu/fr/foire-aux-questions)",
+  "seconds": 8.026434999999765
+ },
+ {
+  "question": "Which scientific software can ENS students use for free?",
+  "reply": "ENS students can use **Mathematica** and **Matlab** for free. \n\nThese logiciels are provided by the ENS-PSL and can be accessed via the school's infrastructure. If you wish to use them, you should contact the service at **nps@ens.psl.eu** or **spi@ens.psl.eu**, depending on the specific request. \n\n🔗 More information: [https://rentree.ens.psl.eu/fr/frequently-asked-questions-exchange-students](https://rentree.ens.psl.eu/fr/frequently-asked-questions-exchange-students)",
+  "seconds": 10.178830199998629
+ },
+ {
+  "question": "Quel est le mot de passe du réseau WiFiENS ?",
+  "reply": "Le mot de passe du réseau **Wi-FiENS** est **louis pasteur**.\n\nCela est mentionné dans les documents sous la section \"Se connecter à internet\" (documents [1] et [3]).\n\n> *WiﬁENS : ne marche pas toujours très bien. Le mot de passe est louis pasteur. Une fois connecté·e, une page te demandera ton mot de passe GPS (ci-dessus).*\n\n⚠️ **Note** : Ce mot de passe est différent du mot de passe GPS, qui est géré par le CRI.",
+  "seconds": 9.914399100001901
+ },
+ {
+  "question": "À qui écrire si j'ai un problème avec un service informatique géré par les élèves ?",
+  "reply": "Si tu as un problème avec un service informatique géré par les élèves à l’ENS, tu peux contacter **le Klub Dev ENS**.\n\n👉 Envoi de mail : [klub-dev@ens.fr](mailto:klub-dev@ens.fr)  \n👉 Ou passez-le voir sur **Merle** : [https://merle.eleves.ens.fr](https://merle.eleves.ens.fr)\n\nC’est l’équipe des élèves qui gère les services comme l’annuaire des élèves, les listes mail (Sympa), les sites du COF, de la DG, et de nombreux clubs.  \n\n> Note : Pour les services comme le NextCloud, le SPI gère l’infrastructure, donc si c’est un problème lié à ce service, il vaut mieux contacter le SPI directement. Mais pour les autres services mis en place par les élèves, c’est le Klub Dev ENS.",
+  "seconds": 15.305122999998275
+ },
+ {
+  "question": "Combien de temps dure l'engagement des normaliens fonctionnaires-stagiaires envers la fonction publique ?",
+  "reply": "L'engagement des normaliens fonctionnaires-stagiaires envers la fonction publique dure **dix ans** à compter de leur première année d’étude. \n\nCe délai est mentionné dans plusieurs documents, notamment dans la page « rentree.ens.psl.eu » et dans la « notice interens 2026 », où il est précisé que les fonctionnaires-stagiaires doivent exercer une activité professionnelle dans la fonction publique pendant dix ans, ou rembourser le montant des sommes perçues en qualité d’élève.",
+  "seconds": 10.216536799998721
+ },
+ {
+  "question": "Quand commence le premier semestre des cours de langues à l'ECLA en 2026-2027 ?",
+  "reply": "Le premier semestre des cours de langues à l'ECLA en 2026-2027 commence le **lundi 21 septembre**.\n\nCela est indiqué dans le document [2] : *« Les cours du semestre d'automne débuteront le 21 septembre pour les départements Lettres. La plupart des cours des départements Sciences commenceront également le 21 septembre. »*\n\nDe plus, le calendrier de l’ECLA (document [1]) confirme que le semestre 1 s’étend du **lundi 21 septembre au vendredi 8 janvier**.",
+  "seconds": 17.625438600000052
+ },
+ {
+  "question": "À quel étage se trouve l'ECLA ?",
+  "reply": "L'ECLA se trouve à l'**escalier A, 2e étage** (au-dessus de la salle des Actes).",
+  "seconds": 4.087345099993399
+ },
+ {
+  "question": "Combien de temps dure le stage expérimental en fin de L3 de physique ?",
+  "reply": "Le stage expérimental en fin de L3 de physique dure **un mois**, entre début juillet et mi-septembre.",
+  "seconds": 4.047365499995067
+ },
+ {
+  "question": "Quelle est la durée minimale du stage dans la scolarité en mathématiques ?",
+  "reply": "La durée minimale du stage dans la scolarité en mathématiques est de **4 mois**.  \n\nCe stage, qui doit être effectué à l’étranger, vise à familiariser l’étudiant·e à un environnement différent et est intégré à la formation de trois ans.  \n\nSource : [https://www.math.ens.psl.eu/lenseignement/stages-exposes/](https://www.math.ens.psl.eu/lenseignement/stages-exposes/)",
+  "seconds": 8.78622610000457
+ },
+ {
+  "question": "How many ECTS is the L3 year of physics worth?",
+  "reply": "The L3 year of physics is worth **60 ECTS**.\n\nThis is explicitly stated in the document: *\"La L3 de physique correspond à des enseignements pour 60 ECTS.\"*  \n\nAdditionally, it is noted that the 60 ECTS include:\n- 6 main courses of 9 ECTS each (totaling 54 ECTS),\n- 6 ECTS for practical sessions (travaux pratiques).\n\nSource: [http://www.phys.ens.fr/fr/formations/licence-3](http://www.phys.ens.fr/fr/formations/licence-3)",
+  "seconds": 10.2136526999966
+ },
+ {
+  "question": "Dans quelle couleur de benne extérieure vont les bouteilles en verre sur le campus d'Ulm ?",
+  "reply": "Les bouteilles en verre vont dans la **benne verte**.\n\nCela est précisé dans le document [1] : *Verre (benne verte) : qu’il soit vert, marron ou transparent.*  \nIl n’est pas nécessaire de rincer ni d’enlever le bouchon.\n\n👉 **Réponse : benne verte**.",
+  "seconds": 6.906240900003468
+ },
+ {
+  "question": "Jusqu'à quelle heure le standard téléphonique du 45 rue d'Ulm répond-il ?",
+  "reply": "Le standard téléphonique du 45 rue d’Ulm répond **de 7h30 à 20h30**, du lundi au samedi. \n\n👉 [Source](https://www.ens.psl.eu/contact)",
+  "seconds": 25.217708199998015
+ },
+ {
+  "question": "Quel est le numéro de téléphone du secrétariat du département d'histoire ?",
+  "reply": "Le numéro de téléphone du secrétariat du département d'histoire est **01 44 32 30 28**.  \n\nIl est également accessible par téléphone du lundi au mardi, jeudi et vendredi de 9h30 à 12h00 et de 14h00 à 16h30, avec télétravail le mercredi.  \n\n👉 [Page de contact du département d'Histoire](https://histoire.ens.psl.eu/contact-140.html)",
+  "seconds": 10.066745899996022
+ },
+ {
+  "question": "Où est la bibliothèque des Archives Husserl ?",
+  "reply": "La bibliothèque des Archives Husserl se trouve à **45 rue d'Ulm, 75005 Paris**, au **rez-de-chaussée du Pavillon Pasteur**, situé à droite près de l'entrée de l'École Normale Supérieure.\n\n**Téléphone** : 01 44 32 30 09  \n**Adresse postale** : École normale supérieure, 45 rue d'Ulm, 75005 Paris  \n\n[Contact complet ici](https://bib.ens.psl.eu/contacts)",
+  "seconds": 11.09918319999997
+ },
+ {
+  "question": "Quelle ligne de RER dessert le département de mathématiques, et à quel arrêt ?",
+  "reply": "Le département de mathématiques de l'ENS PSL se trouve au **campus Ulm**, dont l'adresse est 45 rue d’Ulm, 75005 Paris.\n\nLa ligne de RER qui le dessert est la **ligne RER B**, à l’arrêt **Luxembourg**.\n\n👉 [Voir les transports sur le site de l'ENS](https://rentree.ens.psl.eu/fr/frequently-asked-questions-exchange-students)\n\n*Source : Document [1] et [4], qui mentionnent l’arrêt Luxembourg pour le campus Ulm.*",
+  "seconds": 10.713006699996185
+ },
+ {
+  "question": "Combien de temps dure une délégation spéciale de la DG lorsqu'elle est créée ?",
+  "reply": "Une délégation spéciale de la DG dure **une année scolaire**.\n\nCela est précisé dans le document [1] : *« Une DS est créée pour une année scolaire. »*\n\nLa prolongation éventuelle est votée en AG de rentrée, et en cas d'entrée en fonction immédiate en cours d'année, le mandat va jusqu'à la fin de l’année scolaire suivante. Mais par défaut, la durée est de **une année scolaire**.",
+  "seconds": 9.0945905999979
+ },
+ {
+  "question": "Who appoints the student system administrators (sysadmins)?",
+  "reply": "The student system administrators (sysadmins) are appointed by the **DG (Direction Générale)**, on proposal from either the current team of sysadmins or from its own initiative in the absence of a team in function. \n\nThis is specified in Article 2 of the regulation on sysadmins: *\"La DG nomme les sysadmins sur proposition de l’équipe actuelle des sysadmins, ou de sa propre initiative en l’absence d’une équipe en fonction.\"* \n\nSource: [https://www.dg.ens.fr/fr/reglement/sysadmins/](https://www.dg.ens.fr/fr/reglement/sysadmins/)",
+  "seconds": 10.648231699997268
+ },
+ {
+  "question": "Par qui le centre CIENS est-il dirigé et à quel pôle est-il rattaché ?",
+  "reply": "Le centre CIENS est dirigé par un directeur ou une directrice.  \nIl est administrativement rattaché au **Pôle Ressources Lettres** de l’École Normale Supérieure – PSL.  \n\nSource : [document 1 et 5](https://ciens.ens.psl.eu/notre-reglement-interieur-reglement-interieur-du-centre-interdisciplinaire-sur-les-enjeux-strategiques-ciensnotre-reglement-interieur/) et [https://www.ens.psl.eu/une-formation-d-exception/departements](https://www.ens.psl.eu/une-formation-d-exception/departements)",
+  "seconds": 11.528968999999051
+ },
+ {
+  "question": "Y a-t-il des douches accessibles aux cyclistes à côté d'un parking à vélos sécurisé ?",
+  "reply": "Non, il n’y a pas d’information dans les documents fournis sur des douches accessibles aux cyclistes à côté d’un parking à vélos sécurisé.  \n\nLes documents parlent uniquement du stationnement (sur le campus d’Ulm et de Jourdan), des demandes de places de stationnement ponctuelles ou permanentes, et des contacts associés. Aucune mention n’est faite de douches, de stations de vélos ou d’installations sanitaires accessibles aux cyclistes.  \n\n👉 Pour toute information sur les installations de proximité (douches, salles de bains, etc.), il serait recommandé de contacter le **service du logement** à l’adresse [hebergement@ens.psl.eu](mailto:hebergement@ens.psl.eu) ou de consulter le site [rentree.ens.psl.eu](https://rentree.ens.psl.eu/fr/foire-aux-questions).",
+  "seconds": 15.279510300002585
+ },
+ {
+  "question": "Combien coûte la cotisation pour adhérer au COF ?",
+  "reply": "Il n'est pas possible de déterminer le coût exact de la cotisation pour adhérer au COF dans les documents fournis.\n\nLes documents mentionnent que le COF gère les clubs et que les associations étudiantes sont répertoriées sur son site, mais **aucune information sur le montant de la cotisation n'est fournie**.\n\n> Pour plus d'informations, il est recommandé de consulter le site du COF : [https://www.ens.psl.eu/des-campus-au-coeur-de-paris/vie-associative-culturelle-et-sportive](https://www.ens.psl.eu/des-campus-au-coeur-de-paris/vie-associative-culturelle-et-sportive)\n\n⚠️ *Note* : Le document [1] parle du BDS (bureau des sports), qui demande une inscription en personne avec frais variables selon le sport, mais **ne mentionne pas les frais du COF**.",
+  "seconds": 16.053007399998023
+ },
+ {
+  "question": "Peut-on avoir un animal de compagnie dans sa thurne ?",
+  "reply": "Non, il n’est pas mentionné dans les documents fournis qu’il soit possible d’avoir un animal de compagnie dans une thurne. Aucun point sur les animaux, les compagnies, ou les conditions d’hébergement spécifiques n’est traité dans les textes consultés.\n\nSi vous souhaitez savoir si cela est autorisé, je te conseille de consulter directement le **secrétariat du département de vie étudiante** ou le **service de gestion du logement** de l’ENS via [https://www.dg.ens.fr](https://www.dg.ens.fr).\n\nMais pour l’instant, **non**, aucun document ne précise la possibilité d’un animal de compagnie.",
+  "seconds": 11.952201899999636
+ },
+ {
+  "question": "Quand aura lieu le gala de l'ENS en 2027 ?",
+  "reply": "Je ne dispose pas d'information sur le gala de l'ENS en 2027 dans les documents fournis. Aucun événement ou date spécifique liée à un \"gala\" n'est mentionné, ni pour 2027 ni pour d'autres années.\n\nSi vous cherchez des informations sur les activités étudiantes, les séminaires ou les clubs, je peux vous aider avec cela. Par exemple, le Bureau des Arts ou le Bureau des Sports sont décrits, ainsi que des séances comme le séminaire d’études canguilhémiennes.\n\nPour toute information sur les événements ou les galas, je recommande de consulter le [site officiel de l'ENS](https://www.ens.psl.eu) ou le [secrétariat du département](https://www.ens.psl.eu/).\n\n👉 Voir aussi : [Vie associative culturelle et sportive](https://www.ens.psl.eu/des-campus-au-coeur-de-paris/vie-associative-culturelle-et-sportive)  \n👉 Voir aussi : [Actualités de la formation](https://www.ens.psl.eu/une-formation-d-exception)",
+  "seconds": 20.197858100000303
+ },
+ {
+  "question": "Does the ENS lend laptops to students?",
+  "reply": "No, the ENS does not lend laptops to students based on the provided documents. There is no mention of laptop lending or provision of devices to students. \n\nThe documents do cover student IT services such as:\n- Access to Wi-Fi (Eduroam and Wi-FiENS),\n- Printing and scanning facilities,\n- Free access to software like Mathematica and MATLAB,\n- Student-managed services (e.g., Klub Dev ENS, Merle, RezoWeb),\n- Email and directory services,\n\nbut nothing about lending or providing laptops. \n\nTherefore, the answer is **no**.",
+  "seconds": 10.385858400004508
+ }
+]
