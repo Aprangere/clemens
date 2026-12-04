@@ -38,9 +38,9 @@ Always use OpenRouter instead of the local Qwen
 
    $env:LLM_BACKEND="api"; py -m streamlit run app/main.py
 
-Without small-to-big search, to compare:
+With small-to-big search, to compare:
 
-   $env:CHILD_SIZE="0"; py -m streamlit run app/main.py
+   $env:CHILD_SIZE="100"; py -m streamlit run app/main.py
 
 These settings only last until you close that PowerShell window.
 

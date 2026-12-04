@@ -61,6 +61,31 @@ def is_correct(item: dict, source: str, text: str) -> bool:
     )
 
 
+_JUDGE_PROMPT = (
+    "You grade a chatbot reply against the expected answer. The reply may be in French or English "
+    "and may add extra details. Answer CORRECT only if it gives the expected information and nothing "
+    "in it contradicts that information. If it is missing, wrong or self-contradictory, answer "
+    "INCORRECT. Reply with one word: CORRECT or INCORRECT."
+)
+_NO_ANSWER = (
+    "The documents do not contain the answer. A correct reply says it does not know "
+    "and does not make up an answer."
+)
+
+
+def judge(item: dict, reply: str) -> bool:
+    """Ask the language model whether the reply matches the expected answer."""
+    import llm
+
+    expected = item.get("reference", _NO_ANSWER)
+    prompt = f"Question: {item['question']}\nExpected answer: {expected}\nReply: {reply}"
+    verdict = llm.generate(
+        [{"role": "system", "content": _JUDGE_PROMPT}, {"role": "user", "content": prompt}],
+        max_tokens=8,
+    )
+    return verdict.strip().upper().startswith("CORRECT")
+
+
 def score(items: list[dict], search) -> dict:
     """`search(question)` returns a ranked list of (source, text)."""
     ranks, times = [], []
@@ -87,6 +112,7 @@ def main():
     parser.add_argument("--misses", action="store_true", help="Lister les questions ratées")
     parser.add_argument("--set", default="questions", help="Fichier de app/eval/ (sans .json)")
     parser.add_argument("--answers", action="store_true", help="Générer et vérifier les réponses")
+    parser.add_argument("--judge", action="store_true", help="Faire noter les réponses par le modèle")
     args = parser.parse_args()
 
     from retrieval import retrieve
@@ -118,16 +144,17 @@ def main():
                 print(f"  [rang {rank or '>' + str(DEPTH)}] {item['question']}")
 
 
-    if args.answers:
-        check_answers(every)
+    if args.answers or args.judge:
+        check_answers(every, args.judge)
 
 
-def check_answers(items: list[dict]):
+def check_answers(items: list[dict], with_judge: bool = False):
     """Answerable: the expected text is in the answer. Unanswerable: it says it does not know."""
     from rag import get_query_engine
 
     engine = get_query_engine()
     passed = {True: [], False: []}
+    judged = {True: [], False: []}
     for item in items:
         answerable = item.get("answerable", True)
         text = engine.query(item["question"]).text
@@ -138,11 +165,16 @@ def check_answers(items: list[dict]):
         passed[answerable].append(ok)
         kind = "avec réponse" if answerable else "sans réponse"
         print(f"\n[{'OK' if ok else 'À VÉRIFIER'}] ({kind}) {item['question']}\n{text}")
+        if with_judge:
+            judged[answerable].append(judge(item, text))
+            print(f"--> juge : {'CORRECT' if judged[answerable][-1] else 'INCORRECT'}")
 
     print()
     for answerable, label in ((True, "réponse attendue trouvée"), (False, "dit ne pas savoir")):
         if passed[answerable]:
             print(f"  {label} : {sum(passed[answerable])}/{len(passed[answerable])}")
+        if judged[answerable]:
+            print(f"  jugé correct par le modèle : {sum(judged[answerable])}/{len(judged[answerable])}")
 
 
 if __name__ == "__main__":

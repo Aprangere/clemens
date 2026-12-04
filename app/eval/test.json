@@ -1,0 +1,182 @@
+[
+ {
+  "question": "Combien de livres puis-je emprunter à la bibliothèque d'Ulm-Jourdan, et pour combien de temps ?",
+  "sources": [
+   "rentree.ens.psl.eu/fr/bibliotheques"
+  ],
+  "answer": "20 ouvrages",
+  "reference": "20 ouvrages pour un mois, renouvelable 2 fois."
+ },
+ {
+  "question": "Combien de places assises y a-t-il dans la salle de lecture de la bibliothèque de maths-info ?",
+  "sources": [
+   "math.ens.psl.eu/bibliotheque/services"
+  ],
+  "answer": "96",
+  "reference": "96 places assises."
+ },
+ {
+  "question": "Où se trouvent les salles informatiques en libre-service sur le campus Jourdan ?",
+  "sources": [
+   "rentree.ens.psl.eu/fr/services-numeriques"
+  ],
+  "answer": "hypnos",
+  "reference": "Au rez-de-chaussée du bâtiment Hypnos 1."
+ },
+ {
+  "question": "Which scientific software can ENS students use for free?",
+  "sources": [
+   "rentree.ens.psl.eu/fr/services-numeriques"
+  ],
+  "answer": "mathematica|matlab",
+  "reference": "Mathematica and Matlab."
+ },
+ {
+  "question": "Quel est le mot de passe du réseau WiFiENS ?",
+  "sources": [
+   "infos_rentree_conscrits"
+  ],
+  "answer": "louis pasteur",
+  "reference": "« louis pasteur » (document de rentrée 2019)."
+ },
+ {
+  "question": "À qui écrire si j'ai un problème avec un service informatique géré par les élèves ?",
+  "sources": [
+   "infos_rentree_conscrits"
+  ],
+  "answer": "klub-dev",
+  "reference": "Au Klub Dev ENS : klub-dev@ens.fr."
+ },
+ {
+  "question": "Combien de temps dure l'engagement des normaliens fonctionnaires-stagiaires envers la fonction publique ?",
+  "sources": [
+   "statut-de-fonctionnaire-stagiaire"
+  ],
+  "answer": "dix ans|10 ans",
+  "reference": "Dix ans à partir de la première année d'étude."
+ },
+ {
+  "question": "Quand commence le premier semestre des cours de langues à l'ECLA en 2026-2027 ?",
+  "sources": [
+   "ecla.ens.psl.eu"
+  ],
+  "answer": "21 septembre",
+  "reference": "Le lundi 21 septembre."
+ },
+ {
+  "question": "À quel étage se trouve l'ECLA ?",
+  "sources": [
+   "ecla.ens.psl.eu"
+  ],
+  "answer": "2 ?(e|eme)? ?/? ?etage|deuxieme etage|2nd floor|second floor",
+  "reference": "45 rue d'Ulm, escalier A, 2e étage."
+ },
+ {
+  "question": "Combien de temps dure le stage expérimental en fin de L3 de physique ?",
+  "sources": [
+   "le-stage-experimental"
+  ],
+  "answer": "un mois|1 mois",
+  "reference": "Un mois, entre début juillet et mi-septembre."
+ },
+ {
+  "question": "Quelle est la durée minimale du stage dans la scolarité en mathématiques ?",
+  "sources": [
+   "stages-exposes"
+  ],
+  "answer": "4 mois|quatre mois",
+  "reference": "Au moins 4 mois, à l'étranger de préférence."
+ },
+ {
+  "question": "How many ECTS is the L3 year of physics worth?",
+  "sources": [
+   "phys.ens.fr/fr/formations/licence-3"
+  ],
+  "answer": "60 ects",
+  "reference": "60 ECTS."
+ },
+ {
+  "question": "Dans quelle couleur de benne extérieure vont les bouteilles en verre sur le campus d'Ulm ?",
+  "sources": [
+   "Tri_s"
+  ],
+  "answer": "blanche|white",
+  "reference": "La benne blanche."
+ },
+ {
+  "question": "Jusqu'à quelle heure le standard téléphonique du 45 rue d'Ulm répond-il ?",
+  "sources": [
+   "ens.psl.eu/contact"
+  ],
+  "answer": "20h30",
+  "reference": "Jusqu'à 20h30 (7h30-20h30, du lundi au samedi)."
+ },
+ {
+  "question": "Quel est le numéro de téléphone du secrétariat du département d'histoire ?",
+  "sources": [
+   "histoire.ens.psl.eu/contact"
+  ],
+  "answer": "44 32 30 28",
+  "reference": "01 44 32 30 28."
+ },
+ {
+  "question": "Où est la bibliothèque des Archives Husserl ?",
+  "sources": [
+   "bib.ens.psl.eu/contacts"
+  ],
+  "answer": "pasteur",
+  "reference": "45 rue d'Ulm, rez-de-chaussée du pavillon Pasteur."
+ },
+ {
+  "question": "Quelle ligne de RER dessert le département de mathématiques, et à quel arrêt ?",
+  "sources": [
+   "math.ens.psl.eu/contact"
+  ],
+  "answer": "luxembourg",
+  "reference": "RER B, arrêt Luxembourg."
+ },
+ {
+  "question": "Combien de temps dure une délégation spéciale de la DG lorsqu'elle est créée ?",
+  "sources": [
+   "reglement/delegations"
+  ],
+  "answer": "une annee scolaire|un an",
+  "reference": "Une année scolaire, prolongeable par vote en AG."
+ },
+ {
+  "question": "Who appoints the student system administrators (sysadmins)?",
+  "sources": [
+   "reglement/sysadmins"
+  ],
+  "answer": "\\bdg\\b|delegation generale",
+  "reference": "The DG, on the proposal of the current sysadmin team or on its own initiative if there is none."
+ },
+ {
+  "question": "Par qui le centre CIENS est-il dirigé et à quel pôle est-il rattaché ?",
+  "sources": [
+   "ciens.ens.psl.eu/notre-reglement"
+  ],
+  "answer": "lettres",
+  "reference": "Par un directeur ou une directrice ; rattaché au Pôle Ressources Lettres."
+ },
+ {
+  "question": "Y a-t-il des douches accessibles aux cyclistes à côté d'un parking à vélos sécurisé ?",
+  "answerable": false
+ },
+ {
+  "question": "Combien coûte la cotisation pour adhérer au COF ?",
+  "answerable": false
+ },
+ {
+  "question": "Peut-on avoir un animal de compagnie dans sa thurne ?",
+  "answerable": false
+ },
+ {
+  "question": "Quand aura lieu le gala de l'ENS en 2027 ?",
+  "answerable": false
+ },
+ {
+  "question": "Does the ENS lend laptops to students?",
+  "answerable": false
+ }
+]

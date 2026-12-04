@@ -125,5 +125,5 @@ Avec le modèle local (défaut), les questions ne quittent pas la machine. Avec 
 - Ne jamais committer `index_db/` ni `.env` ; ne pas modifier `chroma_db/` (décision en attente)
 - Les ingestions sont **cumulatives** et locales — pour repartir de zéro : `python app/indexing.py --rebuild`
 - `ingest.py` lit les `.pdf` ET les `.txt` dans `app/data/`
-- Small-to-big : recherche sur des morceaux de 100 tokens (CHILD_SIZE), chaque morceau ramène son passage de 400 tokens
+- Recherche sur des passages de 400 tokens ; small-to-big désactivé par défaut (CHILD_SIZE=0), il faisait moins bien sur le jeu de test
 - 20 passages candidats (TOP_K) puis 5 après reranking (TOP_N)
