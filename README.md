@@ -124,13 +124,22 @@ python app/indexing.py --rebuild # reset the index to the repository's stored te
 
 The index is local: after an ingestion, your collaborators do not receive the new passages automatically. Commit new files in `app/data/` or new URLs in `app/ingest_web.py`, and each person runs the ingestion. `--rebuild` discards local ingestions.
 
-## Measure retrieval
+## Evaluation
 
 ```bash
-python app/evaluate.py --misses
+python app/evaluate.py --misses                    # retrieval, 38 questions
+python app/evaluate.py --set benchmark             # retrieval, 20 questions
+python app/evaluate.py --set benchmark --answers   # also generate and check answers
 ```
 
-`app/eval/questions.json` holds provisional test questions, each with its expected source and a pattern the retrieved passage must contain. They were written from the documents and have not been reviewed, so their scores are not proof of quality. A reviewed golden set based on real student questions is still to be built (see `poc-next-steps.md`).
+| File in `app/eval/` | Content |
+|---|---|
+| `benchmark.json` | 20 questions whose answer is in the documents, and 5 whose answer is not (ClemENS should say it does not know) |
+| `questions.json` | 38 answerable questions, from which the 20 were taken |
+
+Retrieval scores use the answerable questions only: a passage counts when it comes from an expected source and contains the expected answer. With `--answers`, an answer is flagged when it lacks the expected text, or, for the 5 others, when it does not admit ignorance. These are pattern checks: **read the answers**, since a flagged answer can be right and a passing one can be wrong.
+
+The questions were written from the documents and have not been reviewed by the services concerned. A reviewed golden set based on real student questions is still to be built (see `poc-next-steps.md`).
 
 ## Project layout
 
@@ -145,7 +154,7 @@ app/
   ingest.py          PDF and text ingestion
   ingest_web.py      web page ingestion
   scrape_sources.py  discovery of ENS pages and PDFs
-  evaluate.py        retrieval scores
+  evaluate.py        retrieval scores and answer checks
   eval/              test questions
   data/              source documents
   chroma_db/         stored texts (earlier database, read only)

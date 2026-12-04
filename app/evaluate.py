@@ -7,6 +7,12 @@ contains the expected answer. Run this before and after any retrieval change.
 Usage:
     python app/evaluate.py             # scores
     python app/evaluate.py --misses    # also list the questions that fail
+    python app/evaluate.py --set benchmark             # 20 answerable questions
+    python app/evaluate.py --set benchmark --answers   # + generate answers, including
+                                                       #   the 5 that have no answer
+
+Questions marked "answerable": false are not in the documents: ClemENS should say it
+does not know. They are left out of the retrieval scores.
 
 Metrics:
     hit@1     share of questions whose first passage is correct
@@ -24,7 +30,20 @@ from pathlib import Path
 
 from config import EMBED_MODEL, RERANK_MODEL, TOP_N
 
-QUESTIONS = Path(__file__).parent / "eval" / "questions.json"
+EVAL_DIR = Path(__file__).parent / "eval"
+
+# Phrases showing that an answer admits it does not know (applied to normalized text).
+# A rough automatic check: read the printed answers to confirm it.
+_ADMITS_RE = re.compile(
+    r"(je n'ai pas|je ne (dispose|trouve|sais|possede)|aucune? (information|mention|precision|indication)|"
+    r"(ne|n')[^.]{0,40}(mentionne|precise|indique|contiennent|contient|figure)[^.]{0,20}pas|"
+    r"pas (d'|cette )information|(do|does) not (mention|specify|contain|say|provide|include)|"
+    r"(don't|doesn't) (mention|specify|contain|say|have)|i (do not|don't) (have|know)|no information)"
+)
+
+
+def admits_ignorance(answer: str) -> bool:
+    return bool(_ADMITS_RE.search(normalize(answer)))
 DEPTH = 10
 
 
@@ -66,11 +85,14 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser()
     parser.add_argument("--misses", action="store_true", help="Lister les questions ratées")
+    parser.add_argument("--set", default="questions", help="Fichier de app/eval/ (sans .json)")
+    parser.add_argument("--answers", action="store_true", help="Générer et vérifier les réponses")
     args = parser.parse_args()
 
     from retrieval import retrieve
 
-    items = json.loads(QUESTIONS.read_text(encoding="utf-8"))
+    every = json.loads((EVAL_DIR / f"{args.set}.json").read_text(encoding="utf-8"))
+    items = [i for i in every if i.get("answerable", True)]
     retrieve(items[0]["question"], top_n=DEPTH)  # load the models before timing
 
     def search(question):
@@ -94,6 +116,33 @@ def main():
         for item, rank in zip(items, result["ranks"]):
             if rank is None or rank > TOP_N:
                 print(f"  [rang {rank or '>' + str(DEPTH)}] {item['question']}")
+
+
+    if args.answers:
+        check_answers(every)
+
+
+def check_answers(items: list[dict]):
+    """Answerable: the expected text is in the answer. Unanswerable: it says it does not know."""
+    from rag import get_query_engine
+
+    engine = get_query_engine()
+    passed = {True: [], False: []}
+    for item in items:
+        answerable = item.get("answerable", True)
+        text = engine.query(item["question"]).text
+        if answerable:
+            ok = bool(re.search(item["answer"], normalize(text)))
+        else:
+            ok = admits_ignorance(text)
+        passed[answerable].append(ok)
+        kind = "avec réponse" if answerable else "sans réponse"
+        print(f"\n[{'OK' if ok else 'À VÉRIFIER'}] ({kind}) {item['question']}\n{text}")
+
+    print()
+    for answerable, label in ((True, "réponse attendue trouvée"), (False, "dit ne pas savoir")):
+        if passed[answerable]:
+            print(f"  {label} : {sum(passed[answerable])}/{len(passed[answerable])}")
 
 
 if __name__ == "__main__":
